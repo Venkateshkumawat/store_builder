@@ -1,7 +1,3 @@
-# Store Builder
-
-An individual project for the Web Engineering module (2221). The aim is to let a merchant create a storefront, manage products and change the store colour from a dashboard. Customers will be able to visit the published store through a public link.
-
 ## Project status
 
 The React and Vite starter app runs locally. The next milestone is to connect Firebase and enable merchant sign-in.
