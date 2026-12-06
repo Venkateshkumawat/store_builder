@@ -1,11 +1,16 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import "./firebase.js";
-import './index.css'
-import App from './App.jsx'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App.jsx";
+import Storefront from "./Storefront.jsx";
+import "./index.css";
+import "./App.css";
 
-createRoot(document.getElementById('root')).render(
+const storeRoute = window.location.pathname.match(
+  /^\/store\/([A-Za-z0-9]{20})\/?$/
+);
+
+createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <App />
-  </StrictMode>,
-)
+    {storeRoute ? <Storefront storeId={storeRoute[1]} /> : <App />}
+  </StrictMode>
+);
