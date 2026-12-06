@@ -2,22 +2,34 @@ import { useEffect, useState } from "react";
 import {
   addDoc,
   collection,
+  doc,
   onSnapshot,
   query,
   serverTimestamp,
+  updateDoc,
   where,
 } from "firebase/firestore";
-import { db } from "./firebase";
+import { auth, db } from "./firebase";
+import ProductManager from "./ProductManager";
+
+const defaultColour = "#15533e";
 
 export default function StorePanel({ user }) {
-  const [name, setName] = useState("");
-  const [colour, setColour] = useState("#15533e");
   const [stores, setStores] = useState([]);
+  const [selectedStore, setSelectedStore] = useState(null);
+  const [editingId, setEditingId] = useState(null);
+  const [publishingId, setPublishingId] = useState(null);
+
+  const [name, setName] = useState("");
+  const [colour, setColour] = useState(defaultColour);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [listError, setListError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [notice, setNotice] = useState("");
+
+  const busy = saving || publishingId !== null;
 
   useEffect(() => {
     const myStores = query(
@@ -28,7 +40,12 @@ export default function StorePanel({ user }) {
     return onSnapshot(
       myStores,
       (snapshot) => {
-        setStores(snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id })));
+        const items = snapshot.docs.map((item) => ({
+          ...item.data(),
+          id: item.id,
+        }));
+
+        setStores(items);
         setLoading(false);
         setListError("");
       },
@@ -39,33 +56,118 @@ export default function StorePanel({ user }) {
     );
   }, [user.uid]);
 
-  async function saveDraft(event) {
+  function startEditing(store) {
+    setEditingId(store.id);
+    setName(store.name);
+    setColour(store.colour);
+    setSaveError("");
+    setNotice("");
+  }
+
+  function resetForm() {
+    setEditingId(null);
+    setName("");
+    setColour(defaultColour);
+    setSaveError("");
+    setNotice("");
+  }
+
+  async function saveStore(event) {
     event.preventDefault();
     setSaveError("");
     setNotice("");
 
     const storeName = name.trim();
+
     if (!storeName) {
       setSaveError("Enter a store name.");
       return;
     }
 
     setSaving(true);
+
     try {
-      await addDoc(collection(db, "stores"), {
-        name: storeName,
-        colour,
-        ownerId: user.uid,
-        status: "draft",
-        createdAt: serverTimestamp(),
-      });
-      setName("");
-      setNotice(`Saved “${storeName}” as a draft.`);
+      if (editingId) {
+        await updateDoc(doc(db, "stores", editingId), {
+          name: storeName,
+          colour,
+        });
+      } else {
+        await addDoc(collection(db, "stores"), {
+          name: storeName,
+          colour,
+          ownerId: user.uid,
+          status: "draft",
+          createdAt: serverTimestamp(),
+        });
+      }
+
+      const message = editingId
+        ? `Updated “${storeName}”.`
+        : `Saved “${storeName}” as a draft.`;
+
+      resetForm();
+      setNotice(message);
     } catch (err) {
-      setSaveError(`Could not save the draft (${err.code}).`);
+      setSaveError(`Could not save the store (${err.code}).`);
     } finally {
       setSaving(false);
     }
+  }
+
+  async function publishStore(store) {
+    setSaveError("");
+    setNotice("");
+    setPublishingId(store.id);
+
+    try {
+      const merchant = auth.currentUser;
+
+      if (!merchant) {
+        throw new Error("Please sign in again.");
+      }
+
+      const token = await merchant.getIdToken();
+
+      const response = await fetch("/api/publish-store", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ storeId: store.id }),
+      });
+
+      const contentType = response.headers.get("content-type") || "";
+
+      if (!contentType.includes("application/json")) {
+        throw new Error(
+          "The publish API is unavailable. Check that api/publish-store.js is deployed on Vercel."
+        );
+      }
+
+      const result = await response.json();
+
+      if (!response.ok || result.status !== "published") {
+        throw new Error(result.error || "Could not publish the store.");
+      }
+
+      setNotice(`Published “${store.name}”.`);
+    } catch (err) {
+      setSaveError(err.message || "Could not publish the store.");
+    } finally {
+      setPublishingId(null);
+    }
+  }
+
+  if (selectedStore) {
+    return (
+      <ProductManager
+        key={selectedStore.id}
+        store={selectedStore}
+        onBack={() => setSelectedStore(null)}
+      />
+    );
   }
 
   return (
@@ -81,29 +183,62 @@ export default function StorePanel({ user }) {
       ) : (
         <ul className="store-list">
           {stores.map((store) => (
-            <li key={store.id}>
+            <li key={store.id} style={{ flexWrap: "wrap" }}>
               <span
                 className="store-swatch"
                 style={{ backgroundColor: store.colour }}
                 aria-hidden="true"
               />
+
               <strong>{store.name}</strong>
               <span className="store-status">{store.status}</span>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => startEditing(store)}
+              >
+                Edit store
+              </button>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setSelectedStore(store)}
+              >
+                Manage products
+              </button>
+
+              {store.status === "draft" && (
+                <button
+                  type="button"
+                  className="primary-button"
+                  style={{ padding: "8px 16px", marginTop: 0 }}
+                  disabled={busy}
+                  onClick={() => publishStore(store)}
+                >
+                  {publishingId === store.id ? "Publishing…" : "Publish store"}
+                </button>
+              )}
             </li>
           ))}
         </ul>
       )}
 
-      <form className="draft-form" onSubmit={saveDraft}>
-        <h3>Create a store</h3>
+      {saveError && <p className="form-error" role="alert">{saveError}</p>}
+      <p role="status">{notice}</p>
+
+      <form className="draft-form" onSubmit={saveStore}>
+        <h3>{editingId ? "Edit store" : "Create a store"}</h3>
 
         <label htmlFor="store-name">Store name</label>
         <input
           id="store-name"
           value={name}
           onChange={(event) => setName(event.target.value)}
-          placeholder="e.g. Demo Boutique"
+          placeholder="e.g. Amber Boutique"
           maxLength={60}
+          disabled={busy}
           required
         />
 
@@ -113,14 +248,18 @@ export default function StorePanel({ user }) {
           type="color"
           value={colour}
           onChange={(event) => setColour(event.target.value)}
+          disabled={busy}
         />
 
-        <button className="primary-button" type="submit" disabled={saving}>
-          {saving ? "Saving…" : "Save draft"}
+        <button className="primary-button" type="submit" disabled={busy}>
+          {saving ? "Saving…" : editingId ? "Save changes" : "Save draft"}
         </button>
 
-        {saveError && <p className="form-error" role="alert">{saveError}</p>}
-        <p role="status">{notice}</p>
+        {editingId && (
+          <button type="button" onClick={resetForm} disabled={busy}>
+            Cancel edit
+          </button>
+        )}
       </form>
     </section>
   );
