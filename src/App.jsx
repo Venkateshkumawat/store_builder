@@ -1,122 +1,194 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import StorePanel from "./StorePanel";
+import {
+  createUserWithEmailAndPassword,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+} from "firebase/auth";
+import { auth } from "./firebase";
+import "./App.css";
+export default function App() {
+  const [user, setUser] = useState(null);
+  const [isSignup, setIsSignup] = useState(false);
+  const [checkingSession, setCheckingSession] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-function App() {
-  const [count, setCount] = useState(0)
+  useEffect(() => {
+    return onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setCheckingSession(false);
+    });
+  }, []);
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+  async function handleLogin(event) {
+  event.preventDefault();
+  setError("");
+  setBusy(true);
 
-      <div className="ticks"></div>
+  try {
+    if (isSignup) {
+      await createUserWithEmailAndPassword(auth, email.trim(), password);
+    } else {
+      await signInWithEmailAndPassword(auth, email.trim(), password);
+    }
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+    setPassword("");
+    setIsSignup(false);
+  } catch (err) {
+    const messages = {
+      "auth/email-already-in-use": "This email already has an account. Choose Sign in.",
+      "auth/weak-password": "Choose a stronger password and try again.",
+      "auth/password-does-not-meet-requirements": "Your password does not meet the project's password requirements.",
+      "auth/invalid-credential": "Check your email and password, then try again.",
+      "auth/network-request-failed": "Check your internet connection and try again.",
+    };
+    setError(messages[err.code] || `Could not continue (${err.code}).`);
+  } finally {
+    setBusy(false);
+  }
 }
 
-export default App
+async function handleGoogleLogin() {
+  setError("");
+  setBusy(true);
+
+  try {
+    await signInWithPopup(auth, new GoogleAuthProvider());
+    setPassword("");
+    setIsSignup(false);
+  } catch (err) {
+    if (err.code === "auth/popup-blocked") {
+      setError("Allow pop-ups for this site, then click Continue with Google again.");
+    } else if (err.code !== "auth/popup-closed-by-user") {
+      setError(`Google sign-in failed (${err.code}).`);
+    }
+  } finally {
+    setBusy(false);
+  }
+}
+
+  async function handleLogout() {
+    setError("");
+    setBusy(true);
+
+    try {
+      await signOut(auth);
+    } catch {
+      setError("Could not sign out. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+    if (checkingSession) {
+    return <main className="session-loading">Opening your workspace…</main>;
+  }
+
+  return (
+    <div className="builder">
+      <header className="topbar">
+        <div className="topbar-inner">
+          <span className="brand">
+            <span className="brand-mark" aria-hidden="true">S</span>
+            Store Builder
+          </span>
+
+          {user && (
+            <button
+              className="signout"
+              type="button"
+              onClick={handleLogout}
+              disabled={busy}
+            >
+              {busy ? "Signing out…" : "Sign out"}
+            </button>
+          )}
+        </div>
+      </header>
+
+      {user ? (
+        <main className="workspace">
+          <h1>Your workspace</h1>
+          <p className="muted">Signed in as {user.email}</p>
+
+        <StorePanel key={user.uid} user={user} />
+
+          {error && <p className="form-error" role="alert">{error}</p>}
+        </main>
+      ) : (
+        <main className="login-layout">
+          <section className="intro">
+            <h1>Build your <br />storefront<span>.</span></h1>
+            <p>Manage your products, choose your store colours and publish
+              your shop from one workspace.</p>
+          </section>
+
+         <section className="login-card" aria-labelledby="login-heading">
+  <h2 id="login-heading">
+    {isSignup ? "Create a merchant account" : "Merchant sign in"}
+  </h2>
+
+  <form onSubmit={handleLogin} className="login-form">
+    <label htmlFor="email">Email address</label>
+    <input
+      id="email"
+      type="email"
+      autoComplete="username"
+      placeholder="you@example.com"
+      value={email}
+      onChange={(event) => setEmail(event.target.value)}
+      required
+    />
+
+    <label htmlFor="password">Password</label>
+    <input
+      id="password"
+      type="password"
+      autoComplete={isSignup ? "new-password" : "current-password"}
+      value={password}
+      onChange={(event) => setPassword(event.target.value)}
+      required
+    />
+
+    {error && <p className="form-error" role="alert">{error}</p>}
+
+    <button className="primary-button" type="submit" disabled={busy}>
+      {isSignup ? "Create account" : "Sign in to workspace"}
+    </button>
+  </form>
+
+  <button
+    className="google-button"
+    type="button"
+    onClick={handleGoogleLogin}
+    disabled={busy}
+  >
+    Continue with Google
+  </button>
+
+  <p className="account-switch">
+    {isSignup ? "Already have an account?" : "New to Store Builder?"}{" "}
+    <button
+      type="button"
+      disabled={busy}
+      onClick={() => {
+        setIsSignup(!isSignup);
+        setPassword("");
+        setError("");
+      }}
+    >
+      {isSignup ? "Sign in" : "Create an account"}
+    </button>
+  </p>
+</section>
+        </main>
+      )}
+    </div>
+  );
+}
