@@ -1,0 +1,45 @@
+import { useState } from "react";
+import { money } from "./orderClient";
+
+export function ProductPhoto({ product, prominent = false }) {
+  const [failedUrl, setFailedUrl] = useState(null);
+  return (
+    <figure className={prominent ? "product-stage feature-stage" : "product-stage"}>
+      {product.imageUrl && failedUrl !== product.imageUrl ? (
+        <img src={product.imageUrl} alt={product.name} loading={prominent ? "eager" : "lazy"}
+          onError={() => setFailedUrl(product.imageUrl)} />
+      ) : <span>Image unavailable</span>}
+    </figure>
+  );
+}
+
+export default function Catalogue({ products, onAdd }) {
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("featured");
+  const visible = products.filter(product =>
+    product.name.toLowerCase().includes(search.trim().toLowerCase()));
+  if (sort === "low") visible.sort((a, b) => a.priceInPence - b.priceInPence);
+  if (sort === "high") visible.sort((a, b) => b.priceInPence - a.priceInPence);
+
+  return (
+    <section className="catalogue">
+      <h1>The collection</h1>
+      <div className="catalogue-tools">
+        <label>Find a product<input type="search" placeholder="Search by name" value={search}
+          onChange={event => setSearch(event.target.value)} /></label>
+        <label>Sort by<select value={sort} onChange={event => setSort(event.target.value)}>
+          <option value="featured">Featured</option>
+          <option value="low">Price: low to high</option>
+          <option value="high">Price: high to low</option>
+        </select></label>
+      </div>
+      {visible.length ? <div className="catalogue-grid">
+        {visible.map(product => <article key={product.id}>
+          <ProductPhoto product={product} />
+          <h2>{product.name}</h2><p>{money(product.priceInPence)}</p>
+          <button onClick={() => onAdd(product)}>Add to bag</button>
+        </article>)}
+      </div> : <p role="status">{products.length ? "No products match your search." : "No products are available yet."}</p>}
+    </section>
+  );
+}
