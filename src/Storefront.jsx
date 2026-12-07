@@ -68,7 +68,7 @@ export default function Storefront({ storeId }) {
     } catch(err) {setError(err.message);} finally {setBusy(false);}
   }
   function add(product) {change(product.id,1); navigate("bag");}
-  const featured = store.products[0];
+  const featured = store.products.find(product => product.imageUrl) || store.products[0];
   return <main className="atelier" style={{"--tint":store.colour}}>
     <header className="atelier-nav">
       <button className="wordmark" disabled={busy} onClick={()=>navigate("shop")}>{store.name}</button>
@@ -81,8 +81,9 @@ export default function Storefront({ storeId }) {
     {page === "shop" && (featured ? (
       <section className="editorial-hero" aria-labelledby="featured-title">
         <div className="editorial-copy">
-          <p className="eyebrow">Featured in the collection</p>
-          <h1 id="featured-title">{featured.name}</h1>
+          <h1 id="featured-title">{store.name}</h1>
+          <p className="featured-label">Featured product</p>
+          <h2 className="featured-name">{featured.name}</h2>
           <p className="hero-price">{money(featured.priceInPence)}</p>
           <div className="editorial-actions">
             <button className="dark" onClick={() => add(featured)}>Add to bag <span aria-hidden="true">→</span></button>
@@ -95,8 +96,10 @@ export default function Storefront({ storeId }) {
         </div>
         <ProductPhoto product={featured} prominent />
       </section>
-    ) : <section className="atelier-section"><h1>The collection is currently empty.</h1></section>)}
-    {page === "collection" && <Catalogue products={store.products} onAdd={add} />}
+    ) : <section className="atelier-section"><h1>{store.name}</h1><p>Our collection is coming soon. Check back for new products.</p></section>)}
+    {(page === "collection" || (page === "shop" && featured)) && (
+      <Catalogue key={page} products={store.products} onAdd={add} embedded={page === "shop"} />
+    )}
     {page==="bag" && <section className="atelier-section"><h1>Your shopping bag</h1>
       {!count ? <><p>Your bag is empty.</p><button onClick={()=>navigate("shop")}>Browse collection</button></> :
         <div className="atelier-checkout"><div>{lines.map(p=><article className="bag-row" key={p.id}>

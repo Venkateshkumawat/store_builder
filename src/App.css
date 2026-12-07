@@ -371,3 +371,9 @@ body {
 .builder .draft-form select { max-width: 100%; padding: .65rem; }
 .builder .login-card { scroll-margin: 16px; }
 @media(max-width:700px){ .builder .login-layout { padding-block: 22px 40px; }.example-shop { margin-top: 1.4rem; } }
+
+.inventory-search { display: grid; max-width: 30rem; gap: .4rem; margin: 1rem 0; }
+.inventory-search input { font: inherit; padding: .65rem; border: 1px solid #9daea2; border-radius: 6px; }
+.client-directory ul { list-style: none; padding: 0; }
+.client-directory li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #d3dfd5; }
+.client-directory li div { overflow-wrap: anywhere; }

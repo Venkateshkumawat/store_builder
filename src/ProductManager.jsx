@@ -18,6 +18,8 @@ const currency = new Intl.NumberFormat("en-GB", {
 
 export default function ProductManager({ store, onBack }) {
   const [products, setProducts] = useState([]);
+  const [search, setSearch] = useState("");
+  const visibleProducts = products.filter(product => product.name.toLowerCase().includes(search.trim().toLowerCase()));
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -152,6 +154,11 @@ export default function ProductManager({ store, onBack }) {
 
       <h2 style={{ marginTop: "20px" }}>Products for {store.name}</h2>
 
+      {products.length > 0 && <label className="inventory-search">Find a product in {store.name}
+        <input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by product name" />
+        <small>{visibleProducts.length} of {products.length} products</small>
+      </label>}
+
       {loadError ? (
         <p className="form-error" role="alert">{loadError}</p>
       ) : loading ? (
@@ -160,7 +167,7 @@ export default function ProductManager({ store, onBack }) {
         <p className="muted">Add your first product below.</p>
       ) : (
         <ul className="store-list">
-          {products.map((product) => (
+          {visibleProducts.map((product) => (
             <li key={product.id} style={{ flexWrap: "wrap" }}>
               {product.imageUrl && (
                 <img
