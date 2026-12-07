@@ -13,7 +13,8 @@ export function ProductPhoto({ product, prominent = false }) {
   );
 }
 
-export default function Catalogue({ products, onAdd }) {
+export default function Catalogue({ products, onAdd, embedded = false }) {
+  const Heading = embedded ? "h2" : "h1";
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState("featured");
   const visible = products.filter(product =>
@@ -23,7 +24,7 @@ export default function Catalogue({ products, onAdd }) {
 
   return (
     <section className="catalogue">
-      <h1>The collection</h1>
+      <Heading>The collection</Heading>
       <div className="catalogue-tools">
         <label>Find a product<input type="search" placeholder="Search by name" value={search}
           onChange={event => setSearch(event.target.value)} /></label>
