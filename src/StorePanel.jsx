@@ -12,10 +12,13 @@ import {
 import { auth, db } from "./firebase";
 import ProductManager from "./ProductManager";
 
+import StoreOrders from "./StoreOrders";
+
 const defaultColour = "#15533e";
 
 export default function StorePanel({ user }) {
   const [stores, setStores] = useState([]);
+  const [ordersStore, setOrdersStore] = useState(null);
   const [selectedStore, setSelectedStore] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [publishingId, setPublishingId] = useState(null);
@@ -160,6 +163,8 @@ export default function StorePanel({ user }) {
     }
   }
 
+  if (ordersStore) return <StoreOrders store={ordersStore} onBack={() => setOrdersStore(null)} />;
+
   if (selectedStore) {
     return (
       <ProductManager
@@ -208,6 +213,9 @@ export default function StorePanel({ user }) {
               >
                 Manage products
               </button>
+
+              <button type="button" onClick={() => setOrdersStore(store)}>Orders &amp; customers</button>
+              {store.status === "published" && <a href={`/store/${store.id}`}>Open shop ↗</a>}
 
               {store.status === "draft" && (
                 <button

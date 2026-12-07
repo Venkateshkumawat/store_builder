@@ -1,0 +1,38 @@
+body:has(.atelier), #root:has(.atelier) {background:#fbfaf7;color:#29251f;display:block;max-width:none;width:100%;margin:0;padding:0;border:0;text-align:left;color-scheme:light}
+.atelier {--ink:#28241f;--line:#d9d4cb;--tint:#837661;min-height:100vh;border-top:5px solid var(--tint);padding:0 max(5vw,calc((100vw - 1260px)/2));font:16px/1.55 "DM Sans","Segoe UI",sans-serif;letter-spacing:normal}
+.atelier * {box-sizing:border-box}
+.atelier :is(h1,h2,h3,p) {color:var(--ink);margin:0 0 1rem;letter-spacing:normal}
+.atelier :is(h1,h2,.wordmark) {font-family:"Baskervville",Georgia,serif;font-weight:400}
+.atelier h1 {font-size:clamp(2.8rem,5vw,5.5rem);line-height:1.05;letter-spacing:-.045em;overflow-wrap:anywhere}
+.atelier h2 {font-size:2rem;line-height:1.2}
+.atelier button {cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;padding:.65rem 1rem;border-radius:3px}
+.atelier button:disabled {opacity:.55;cursor:default}
+.atelier :focus-visible {outline:3px solid #855a33;outline-offset:3px}
+.atelier-nav {display:flex;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:1px solid var(--line);gap:14px;flex-wrap:wrap}
+.atelier .wordmark {font-size:clamp(1.6rem,3vw,2.6rem);border:0;padding:0;letter-spacing:-.055em}
+.atelier nav {display:flex;gap:6px;flex-wrap:wrap}
+.atelier nav button {border:0;font-size:.88rem}
+.atelier nav .bag-link {border:1px solid var(--line)}
+.atelier-feature {display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:clamp(28px,7vw,100px);padding:clamp(28px,5vw,70px) 0}
+.atelier-photo {aspect-ratio:1.17;display:grid;place-items:center;background:color-mix(in srgb,var(--tint) 14%,#faf8f4);border-radius:3px;overflow:hidden}
+.atelier-photo img {width:86%;height:85%;min-height:0;object-fit:contain;mix-blend-mode:multiply}
+.atelier .eyebrow {font-size:.74rem;letter-spacing:.16em;text-transform:uppercase}
+.atelier .atelier-price {font-size:1.45rem;margin:1.3rem 0 2rem}
+.atelier .dark {background:var(--ink);color:white;border-color:var(--ink);padding:.9rem 1.8rem}
+.atelier-detail .dark {width:min(100%,330px)}
+.atelier .service {font-size:.86rem;margin-top:1rem}
+.atelier-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:22px}
+.atelier-grid article img {width:100%;height:230px;object-fit:contain;background:white}
+.atelier-section {padding:clamp(28px,5vw,60px) 0}
+.atelier-checkout {display:grid;grid-template-columns:1.2fr 1fr;gap:40px}
+.atelier aside {background:#f1eee7;padding:25px}
+.atelier .total,.bag-row,.quantity {display:flex;align-items:center;gap:12px}
+.atelier .total {justify-content:space-between;border-block:1px solid var(--line);padding:14px 0}
+.bag-row,.atelier .history {padding:18px 0;border-bottom:1px solid var(--line)}
+.bag-row img {width:96px;height:110px;object-fit:contain}
+.atelier-form {display:grid;gap:12px;max-width:430px}
+.atelier-form label {display:grid;gap:4px}
+.atelier-form input {min-height:44px;border:1px solid #a99f90;background:white;color:var(--ink);font:inherit;padding:8px}
+.atelier footer {border-top:1px solid var(--line);padding:24px 0;color:#625c51}
+.atelier .shop-error {color:#982c22}
+@media(max-width:700px){.atelier-feature,.atelier-checkout {grid-template-columns:1fr;gap:22px}.atelier-nav{padding:14px 0}.atelier nav button{padding:.5rem}.atelier-photo{max-height:48vh}.atelier-detail .dark{width:100%}}
