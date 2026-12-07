@@ -176,8 +176,8 @@ export default function StorePanel({ user }) {
   }
 
   return (
-    <section className="store-panel" aria-labelledby="stores-heading">
-      <h2 id="stores-heading">Your stores</h2>
+    <section className="store-panel store-overview" aria-labelledby="stores-heading">
+      <div className="store-overview-list"><h2 id="stores-heading">Your stores</h2>
 
       {listError ? (
         <p className="form-error" role="alert">{listError}</p>
@@ -188,7 +188,7 @@ export default function StorePanel({ user }) {
       ) : (
         <ul className="store-list">
           {stores.map((store) => (
-            <li key={store.id} style={{ flexWrap: "wrap" }}>
+            <li key={store.id} className="workspace-store"><div className="store-identity">
               <span
                 className="store-swatch"
                 style={{ backgroundColor: store.colour }}
@@ -196,7 +196,8 @@ export default function StorePanel({ user }) {
               />
 
               <strong>{store.name}</strong>
-              <span className="store-status">{store.status}</span>
+              <span className="store-status" data-status={store.status}>{store.status}</span></div>
+              <div className="store-actions">
 
               <button
                 type="button"
@@ -228,13 +229,14 @@ export default function StorePanel({ user }) {
                   {publishingId === store.id ? "Publishing…" : "Publish store"}
                 </button>
               )}
+              </div>
             </li>
           ))}
         </ul>
       )}
 
       {saveError && <p className="form-error" role="alert">{saveError}</p>}
-      <p role="status">{notice}</p>
+      <p role="status">{notice}</p></div>
 
       <form className="draft-form" onSubmit={saveStore}>
         <h3>{editingId ? "Edit store" : "Create a store"}</h3>

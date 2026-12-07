@@ -24,7 +24,8 @@ export default function Catalogue({ products, onAdd, embedded = false }) {
 
   return (
     <section className="catalogue">
-      <Heading>The collection</Heading>
+      <div className="collection-heading"><Heading>The collection</Heading>
+        <span role="status">{visible.length} {visible.length === 1 ? "product" : "products"}</span></div>
       <div className="catalogue-tools">
         <label>Find a product<input type="search" placeholder="Search by name" value={search}
           onChange={event => setSearch(event.target.value)} /></label>
@@ -37,7 +38,7 @@ export default function Catalogue({ products, onAdd, embedded = false }) {
       {visible.length ? <div className="catalogue-grid">
         {visible.map(product => <article key={product.id}>
           <ProductPhoto product={product} />
-          <h2>{product.name}</h2><p>{money(product.priceInPence)}</p>
+          <div className="product-details"><h3>{product.name}</h3><p>{money(product.priceInPence)}</p></div>
           <button onClick={() => onAdd(product)}>Add to bag</button>
         </article>)}
       </div> : <p role="status">{products.length ? "No products match your search." : "No products are available yet."}</p>}
