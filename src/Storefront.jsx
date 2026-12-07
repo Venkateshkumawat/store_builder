@@ -74,16 +74,15 @@ export default function Storefront({ storeId }) {
       <button className="wordmark" disabled={busy} onClick={()=>navigate("shop")}>{store.name}</button>
       <nav aria-label="Shop navigation">
         <button disabled={busy} aria-current={page==="collection" ? "page" : undefined} onClick={()=>navigate("collection")}>Collection</button>
-        <button disabled={busy} onClick={()=>navigate("account")}>My account</button>
-        <button className="bag-link" disabled={busy} onClick={()=>navigate("bag")}>Bag ({count})</button>
+        <button disabled={busy} aria-current={page==="account" ? "page" : undefined} onClick={()=>navigate("account")}>My account</button>
+        <button className="bag-link" aria-current={page==="bag" ? "page" : undefined} disabled={busy} onClick={()=>navigate("bag")}>Bag ({count})</button>
       </nav>
     </header>
     {page === "shop" && (featured ? (
       <section className="editorial-hero" aria-labelledby="featured-title">
         <div className="editorial-copy">
-          <h1 id="featured-title">{store.name}</h1>
-          <p className="featured-label">Featured product</p>
-          <h2 className="featured-name">{featured.name}</h2>
+          <p className="featured-label">Featured at {store.name}</p>
+          <h1 id="featured-title">{featured.name}</h1>
           <p className="hero-price">{money(featured.priceInPence)}</p>
           <div className="editorial-actions">
             <button className="dark" onClick={() => add(featured)}>Add to bag <span aria-hidden="true">→</span></button>
@@ -100,7 +99,7 @@ export default function Storefront({ storeId }) {
     {(page === "collection" || (page === "shop" && featured)) && (
       <Catalogue key={page} products={store.products} onAdd={add} embedded={page === "shop"} />
     )}
-    {page==="bag" && <section className="atelier-section"><h1>Your shopping bag</h1>
+    {page==="bag" && <section className="atelier-section"><button className="back-to-collection" disabled={busy} onClick={()=>navigate("collection")}>← Continue shopping</button><h1>Your shopping bag</h1>
       {!count ? <><p>Your bag is empty.</p><button onClick={()=>navigate("shop")}>Browse collection</button></> :
         <div className="atelier-checkout"><div>{lines.map(p=><article className="bag-row" key={p.id}>
           {p.imageUrl && <img src={p.imageUrl} alt=""/>}<div><h3>{p.name}</h3><p>{money(p.priceInPence)} each</p>

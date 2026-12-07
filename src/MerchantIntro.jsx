@@ -17,7 +17,7 @@ export default function MerchantIntro({ onRegister }) {
   return (
     <section className="merchant-intro">
       <h1>Build your<br /><em>storefront.</em></h1>
-      <p>Give customers a shop of their own to browse. Manage your catalogue, colours and collection orders from one workspace.</p>
+      <p>Manage your products and collection orders, and give customers a shop they can visit from any device.</p>
       <button className="intro-cta" onClick={onRegister}>Create your store <span aria-hidden="true">→</span></button>
       {example && <a className="example-shop" href={"/store/" + exampleStoreId}>
         {example.products[0].imageUrl && <img src={example.products[0].imageUrl} alt="" />}
