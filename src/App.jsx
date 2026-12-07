@@ -10,6 +10,7 @@ import {
 } from "firebase/auth";
 import { auth } from "./firebase";
 import "./App.css";
+import MerchantIntro from "./MerchantIntro";
 export default function App() {
   const [user, setUser] = useState(null);
   const [isSignup, setIsSignup] = useState(false);
@@ -99,6 +100,7 @@ async function handleGoogleLogin() {
             Store Builder
           </span>
 
+          {!user && <a className="topbar-link" href="#merchant-access" onClick={() => { setIsSignup(false); setError(""); setPassword(""); }}>Merchant sign in</a>}
           {user && (
             <button
               className="signout"
@@ -123,13 +125,14 @@ async function handleGoogleLogin() {
         </main>
       ) : (
         <main className="login-layout">
-          <section className="intro">
-            <h1>Build your <br />storefront<span>.</span></h1>
-            <p>Manage your products, choose your store colours and publish
-              your shop from one workspace.</p>
-          </section>
+          <MerchantIntro onRegister={() => {
+            setIsSignup(true);
+            setError("");
+            setPassword("");
+            document.getElementById("email")?.focus();
+          }} />
 
-         <section className="login-card" aria-labelledby="login-heading">
+         <section id="merchant-access" className="login-card" aria-labelledby="login-heading">
   <h2 id="login-heading">
     {isSignup ? "Create a merchant account" : "Merchant sign in"}
   </h2>

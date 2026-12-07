@@ -3,6 +3,7 @@ import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./firebase";
 import { money, orderRequest } from "./orderClient";
 import ShopAccount from "./ShopAccount";
+import Catalogue, { ProductPhoto } from "./Catalogue";
 import "./boutique.css";
 
 function freshBag() {
@@ -72,26 +73,30 @@ export default function Storefront({ storeId }) {
     <header className="atelier-nav">
       <button className="wordmark" disabled={busy} onClick={()=>navigate("shop")}>{store.name}</button>
       <nav aria-label="Shop navigation">
-        <button disabled={busy} onClick={()=>navigate("shop")}>Collection</button>
+        <button disabled={busy} aria-current={page==="collection" ? "page" : undefined} onClick={()=>navigate("collection")}>Collection</button>
         <button disabled={busy} onClick={()=>navigate("account")}>My account</button>
         <button className="bag-link" disabled={busy} onClick={()=>navigate("bag")}>Bag ({count})</button>
       </nav>
     </header>
-    {page==="shop" && (featured ? <>
-      <section className="atelier-feature">
-        <div className="atelier-photo">{featured.imageUrl && <img src={featured.imageUrl} alt={featured.name}/>}</div>
-        <div className="atelier-detail">
-          <p className="eyebrow">The collection</p>
-          <h1>{featured.name}</h1><p className="atelier-price">{money(featured.priceInPence)}</p>
-          <button className="dark" onClick={()=>add(featured)}>Add to bag</button>
-          <p className="service">Store collection · Pay on collection</p>
+    {page === "shop" && (featured ? (
+      <section className="editorial-hero" aria-labelledby="featured-title">
+        <div className="editorial-copy">
+          <p className="eyebrow">Featured in the collection</p>
+          <h1 id="featured-title">{featured.name}</h1>
+          <p className="hero-price">{money(featured.priceInPence)}</p>
+          <div className="editorial-actions">
+            <button className="dark" onClick={() => add(featured)}>Add to bag <span aria-hidden="true">→</span></button>
+            <button className="text-action" onClick={() => navigate("collection")}>Explore collection</button>
+          </div>
+          <details className="collection-info">
+            <summary>Payment &amp; collection</summary>
+            <p>Place your order online and pay when you collect it. Follow its status in My account.</p>
+          </details>
         </div>
+        <ProductPhoto product={featured} prominent />
       </section>
-      {store.products.length>1 && <section><h2>More from {store.name}</h2><div className="atelier-grid">
-        {store.products.slice(1).map(p=><article key={p.id}>{p.imageUrl && <img src={p.imageUrl} alt={p.name}/>}
-          <h3>{p.name}</h3><p>{money(p.priceInPence)}</p><button onClick={()=>add(p)}>Add to bag</button></article>)}
-      </div></section>}
-    </> : <h1>The collection is currently empty.</h1>)}
+    ) : <section className="atelier-section"><h1>The collection is currently empty.</h1></section>)}
+    {page === "collection" && <Catalogue products={store.products} onAdd={add} />}
     {page==="bag" && <section className="atelier-section"><h1>Your shopping bag</h1>
       {!count ? <><p>Your bag is empty.</p><button onClick={()=>navigate("shop")}>Browse collection</button></> :
         <div className="atelier-checkout"><div>{lines.map(p=><article className="bag-row" key={p.id}>
@@ -115,6 +120,6 @@ export default function Storefront({ storeId }) {
         <p>{o.lines.map(l=>l.quantity+" × "+l.name).join(", ")}</p><p>{money(o.total)} · {o.status} · {o.payment}</p></article>)}
     </> : <ShopAccount/>}</section>}
     {error && <p role="alert" className="shop-error">{error}</p>}
-    <footer>{store.name}</footer>
+    <footer><span>{store.name}</span><button className="text-action" disabled={busy} onClick={() => navigate("account")}>Track an order</button></footer>
   </main>;
 }

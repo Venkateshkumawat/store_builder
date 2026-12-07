@@ -345,3 +345,29 @@ body {
   color: #15533e;
   text-decoration: underline;
 }
+/* Merchant entry and workspace */
+.builder .topbar-link { color: #fff; text-underline-offset: 5px; }
+.builder .login-layout { width: min(1160px, 92%); gap: clamp(24px, 5vw, 84px); }
+.merchant-intro { background: #e6ecdd; border: 1px solid #cdd5c6; border-radius: 18px;
+  padding: clamp(26px, 5vw, 68px); text-align: left; }
+.builder .merchant-intro h1 { color: #183e30; font: 500 clamp(3.4rem, 6.3vw, 6rem)/.99 "Baskervville", Georgia, serif;
+  letter-spacing: -.055em; }
+.builder .merchant-intro h1 em { font-weight: 400; }
+.builder .merchant-intro p { max-width: 39ch; margin: 1.4rem 0; color: #394d40; }
+.builder .intro-cta { padding: .75rem 1.2rem; border: 0; background: #173e30; color: white; border-radius: 6px; }
+.intro-cta span { margin-left: .7rem; }
+.example-shop { display: flex; align-items: center; gap: 14px; margin-top: 2.3rem;
+  padding: 16px; background: #fffdf7; color: #243a2c; text-decoration: none; border-radius: 10px; }
+.example-shop img { width: 64px; height: 76px; object-fit: contain; mix-blend-mode: multiply; }
+.example-shop > span:first-of-type { display: grid; flex: 1; }
+.example-shop strong { font: 500 1.55rem/1.35 Georgia, serif; }
+.example-shop small,.example-shop span span { font-size: .8rem; }
+.builder .store-panel button:not(.primary-button),.builder .store-panel a { background: white; color: #224a39;
+  font-size: .91rem; border: 1px solid #b9c7bc; padding: 8px 13px; border-radius: 6px;
+  text-decoration: none; }
+.builder .store-list li { flex-wrap: wrap; }
+.builder .store-status { background: #eff4ec; border-radius: 20px; padding: 3px 12px; font-size: .82rem; }
+.builder .store-panel button:hover:not(:disabled), .example-shop:hover, .builder .store-panel a:hover { box-shadow: 0 0 0 2px #90a393; }
+.builder .draft-form select { max-width: 100%; padding: .65rem; }
+.builder .login-card { scroll-margin: 16px; }
+@media(max-width:700px){ .builder .login-layout { padding-block: 22px 40px; }.example-shop { margin-top: 1.4rem; } }
