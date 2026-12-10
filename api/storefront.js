@@ -37,7 +37,10 @@ export default async function handler(req, res) {
       return res.status(404).json({ error: "Storefront unavailable." });
     }
 
-    const snapshot = await storeRef.collection("products").get();
+    const [snapshot, settings] = await Promise.all([
+      storeRef.collection("products").get(),
+      storeRef.collection("settings").doc("content").get(),
+    ]);
 
     const products = snapshot.docs.map((item) => ({
       id: item.id,
@@ -50,6 +53,7 @@ export default async function handler(req, res) {
       name: store.get("name"),
       colour: store.get("colour"),
       products,
+      content: settings.get("content") || null,
     });
   } catch (err) {
     console.error("Storefront read failed:", err.code || err.name);

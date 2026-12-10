@@ -1,3 +1,4 @@
+import { StoreStory, StoreFooter } from "./StoreContent";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
 import { auth } from "./firebase";
@@ -122,6 +123,7 @@ export default function Storefront({ storeId }) {
         <p>{o.lines.map(l=>l.quantity+" × "+l.name).join(", ")}</p><p>{money(o.total)} · {o.status} · {o.payment}</p></article>)}
     </> : <ShopAccount/>}</section>}
     {error && <p role="alert" className="shop-error">{error}</p>}
-    <footer><span>{store.name}</span><button className="text-action" disabled={busy} onClick={() => navigate("account")}>Track an order</button></footer>
+    {page === "shop" && <StoreStory content={store.content} />}
+    <StoreFooter name={store.name} content={store.content} busy={busy} onTrack={() => navigate("account")} />
   </main>;
 }
