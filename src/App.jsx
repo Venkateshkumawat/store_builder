@@ -1,3 +1,4 @@
+import MainFooter from "./MainFooter";
 import "./store-content.css";
 import { useEffect, useState } from "react";
 import StorePanel from "./StorePanel";
@@ -94,7 +95,7 @@ async function handleGoogleLogin() {
 
   return (
     <div className="builder">
-      <header className="topbar">
+      <header className="topbar" id="builder-top">
         <div className="topbar-inner">
           <span className="brand">
             <span className="brand-mark" aria-hidden="true">S</span>
@@ -116,7 +117,7 @@ async function handleGoogleLogin() {
       </header>
 
       {user ? (
-        <main className="workspace">
+        <main className="workspace" id="workspace">
           <h1>Your workspace</h1>
           <p className="muted">Signed in as {user.email}</p>
 
@@ -193,7 +194,7 @@ async function handleGoogleLogin() {
   </p>
 </section>
         </main>
-        <section className="builder-guide">
+        <section className="builder-guide" id="how-it-works">
           <div className="guide-photos">
             <img loading="lazy" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=700&q=80" alt="Inside a clothing shop" />
             <img loading="lazy" src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=700&q=80" alt="Independent retail shop" />
@@ -206,6 +207,12 @@ async function handleGoogleLogin() {
         </section>
         </>
       )}
+      <MainFooter signedIn={Boolean(user)} onAccess={signup => {
+        setIsSignup(signup);
+        setPassword("");
+        setError("");
+        document.getElementById("email")?.focus();
+      }} />
     </div>
   );
 }
