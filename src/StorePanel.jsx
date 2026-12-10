@@ -1,3 +1,4 @@
+import StoreContentEditor from "./StoreContentEditor";
 import { useEffect, useState } from "react";
 import {
   addDoc,
@@ -18,6 +19,7 @@ const defaultColour = "#15533e";
 
 export default function StorePanel({ user }) {
   const [stores, setStores] = useState([]);
+  const [contentStore, setContentStore] = useState(null);
   const [ordersStore, setOrdersStore] = useState(null);
   const [selectedStore, setSelectedStore] = useState(null);
   const [editingId, setEditingId] = useState(null);
@@ -163,6 +165,7 @@ export default function StorePanel({ user }) {
     }
   }
 
+  if (contentStore) return <StoreContentEditor key={contentStore.id} store={contentStore} onBack={() => setContentStore(null)} />;
   if (ordersStore) return <StoreOrders store={ordersStore} onBack={() => setOrdersStore(null)} />;
 
   if (selectedStore) {
@@ -215,6 +218,7 @@ export default function StorePanel({ user }) {
                 Manage products
               </button>
 
+              <button type="button" disabled={busy} onClick={() => setContentStore(store)}>Store info &amp; footer</button>
               <button type="button" onClick={() => setOrdersStore(store)}>Orders &amp; customers</button>
               {store.status === "published" && <a href={`/store/${store.id}`}>Open shop ↗</a>}
 

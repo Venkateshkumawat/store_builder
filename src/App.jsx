@@ -1,3 +1,4 @@
+import "./store-content.css";
 import { useEffect, useState } from "react";
 import StorePanel from "./StorePanel";
 import {
@@ -124,6 +125,7 @@ async function handleGoogleLogin() {
           {error && <p className="form-error" role="alert">{error}</p>}
         </main>
       ) : (
+        <>
         <main className="login-layout">
           <MerchantIntro onRegister={() => {
             setIsSignup(true);
@@ -191,6 +193,18 @@ async function handleGoogleLogin() {
   </p>
 </section>
         </main>
+        <section className="builder-guide">
+          <div className="guide-photos">
+            <img loading="lazy" src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=700&q=80" alt="Inside a clothing shop" />
+            <img loading="lazy" src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=700&q=80" alt="Independent retail shop" />
+          </div>
+          <div>
+            <h2>From your shop to their screen.</h2>
+            <ol><li>Add your products</li><li>Tell your story</li><li>Publish and take collection orders</li></ol>
+            <a href="#merchant-access" onClick={() => { setIsSignup(true); setPassword(""); setError(""); }}>Create your store →</a>
+          </div>
+        </section>
+        </>
       )}
     </div>
   );
