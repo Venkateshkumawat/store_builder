@@ -39,7 +39,7 @@ export default function Catalogue({ products, onAdd, embedded = false }) {
         {visible.map(product => <article key={product.id}>
           <ProductPhoto product={product} />
           <div className="product-details"><h3>{product.name}</h3><p>{money(product.priceInPence)}</p></div>
-          <button onClick={() => onAdd(product)}>Add to bag</button>
+          <button onClick={() => onAdd(product)}>Add to cart</button>
         </article>)}
       </div> : <p role="status">{products.length ? "No products match your search." : "No products are available yet."}</p>}
     </section>

@@ -22,7 +22,7 @@ export function StoreStory({ content }) {
   </>;
 }
 
-export function StoreFooter({ name, content, onTrack, busy }) {
+export function StoreFooter({ name, content, onTrack, onNavigate, onEdit, busy }) {
   const dialog = useRef(null);
   const [page, setPage] = useState(null);
   return <footer className="shop-footer">
@@ -30,6 +30,14 @@ export function StoreFooter({ name, content, onTrack, busy }) {
       <div>
         <strong>{name}</strong>
         {content?.info && <><h3>Store info</h3><p>{content.info}</p></>}
+        {onEdit && <button type="button" disabled={busy} onClick={onEdit}>Edit footer</button>}
+      </div>
+      <div hidden={!onNavigate && !onTrack}>
+        <h3>Shop</h3>
+        {onNavigate && <>
+          <button type="button" disabled={busy} onClick={() => onNavigate("collection")}>Browse collection</button>
+          <button type="button" disabled={busy} onClick={() => onNavigate("bag")}>View cart</button>
+        </>}
         {onTrack && <button type="button" disabled={busy} onClick={onTrack}>Track an order</button>}
       </div>
       {content?.groups.map((group, i) => group.pages.length > 0 && <div key={i}>

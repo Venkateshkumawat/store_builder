@@ -17,7 +17,7 @@ async function request(id, changes) {
   return data;
 }
 
-export default function StoreContentEditor({ store, onBack }) {
+export default function StoreContentEditor({ store, onBack, backLabel = "← Your stores", onSaved }) {
   const [content, setContent] = useState(null);
   const [revision, setRevision] = useState(0);
   const [dirty, setDirty] = useState(false);
@@ -52,6 +52,7 @@ export default function StoreContentEditor({ store, onBack }) {
       const data = await request(store.id, { content, revision });
       setRevision(data.revision);
       setContent(data.content);
+      onSaved?.(data.content);
       setDirty(false);
       setNotice("Saved for " + store.name + ".");
     } catch (err) {
@@ -64,7 +65,7 @@ export default function StoreContentEditor({ store, onBack }) {
   return <section className="store-panel story-editor">
     <button type="button" disabled={busy} onClick={() => {
       if (!dirty || window.confirm("Discard unsaved changes?")) onBack();
-    }}>← Your stores</button>
+    }}>{backLabel}</button>
     <h2>Store info &amp; footer · {store.name}</h2>
     {!content && !error && <p>Loading store content…</p>}
     {content && <form onSubmit={save}>

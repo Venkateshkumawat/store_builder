@@ -1,3 +1,4 @@
+import StoreContentEditor from "./StoreContentEditor";
 import { StoreStory, StoreFooter } from "./StoreContent";
 import { useEffect, useState } from "react";
 import { onAuthStateChanged, signOut } from "firebase/auth";
@@ -16,6 +17,24 @@ export default function Storefront({ storeId }) {
   const [loadError,setLoadError] = useState("");
   const [page,setPage] = useState("shop");
   const [user,setUser] = useState(null);
+  const [editorAccess, setEditorAccess] = useState(null);
+  const canEdit = Boolean(user && editorAccess?.uid === user.uid && editorAccess.storeId === storeId);
+  useEffect(() => {
+    if (!user) return;
+    const controller = new AbortController();
+    async function checkAccess() {
+      const token = await user.getIdToken();
+      const response = await fetch("/api/store-content?view=access&id=" + encodeURIComponent(storeId), {
+        headers: { Authorization: "Bearer " + token },
+        signal: controller.signal
+      });
+      if (!response.ok) return;
+      const access = await response.json();
+      if (!controller.signal.aborted && access.canEdit) setEditorAccess({ uid: user.uid, storeId });
+    }
+    checkAccess().catch(() => {});
+    return () => controller.abort();
+  }, [storeId, user]);
   const [orders,setOrders] = useState(null);
   const [receipt,setReceipt] = useState(null);
   const [busy,setBusy] = useState(false);
@@ -38,7 +57,7 @@ export default function Storefront({ storeId }) {
       .catch(err=>{if(!controller.signal.aborted)setLoadError(err.message);});
     return ()=>controller.abort();
   },[storeId]);
-  useEffect(()=>onAuthStateChanged(auth,next=>{setUser(next);setOrders(null);setReceipt(null);setName(next?.displayName || "");}),[]);
+  useEffect(()=>onAuthStateChanged(auth,next=>{setEditorAccess(null);setUser(next);setPage(current => current === "editor" ? "shop" : current);setOrders(null);setReceipt(null);setName(next?.displayName || "");}),[]);
   useEffect(()=>{
     try { sessionStorage.setItem(storageKey,JSON.stringify(bag)); } catch { /* Keep bag in memory. */ }
   },[storageKey,bag]);
@@ -70,13 +89,21 @@ export default function Storefront({ storeId }) {
   }
   function add(product) {change(product.id,1); navigate("bag");}
   const featured = store.products.find(product => product.imageUrl) || store.products[0];
+  if (page === "editor" && canEdit) {
+    return <main className="storefront-editor">
+      <StoreContentEditor store={{ id: storeId, name: store.name, status: "published" }}
+        backLabel="← Back to shop" onBack={() => navigate("shop")}
+        onSaved={content => setStore(current => ({ ...current, content }))} />
+    </main>;
+  }
   return <main className="atelier" style={{"--tint":store.colour}}>
     <header className="atelier-nav">
       <button className="wordmark" disabled={busy} onClick={()=>navigate("shop")}>{store.name}</button>
       <nav aria-label="Shop navigation">
+        <button disabled={busy} aria-current={page==="shop" ? "page" : undefined} onClick={()=>navigate("shop")}>Home</button>
         <button disabled={busy} aria-current={page==="collection" ? "page" : undefined} onClick={()=>navigate("collection")}>Collection</button>
         <button disabled={busy} aria-current={page==="account" ? "page" : undefined} onClick={()=>navigate("account")}>My account</button>
-        <button className="bag-link" aria-current={page==="bag" ? "page" : undefined} disabled={busy} onClick={()=>navigate("bag")}>Bag ({count})</button>
+        <button className="bag-link" aria-current={page==="bag" ? "page" : undefined} disabled={busy} onClick={()=>navigate("bag")}>Cart ({count})</button>
       </nav>
     </header>
     {page === "shop" && (featured ? (
@@ -86,7 +113,7 @@ export default function Storefront({ storeId }) {
           <h1 id="featured-title">{featured.name}</h1>
           <p className="hero-price">{money(featured.priceInPence)}</p>
           <div className="editorial-actions">
-            <button className="dark" onClick={() => add(featured)}>Add to bag <span aria-hidden="true">→</span></button>
+            <button className="dark" onClick={() => add(featured)}>Add to cart <span aria-hidden="true">→</span></button>
             <button className="text-action" onClick={() => navigate("collection")}>Explore collection</button>
           </div>
           <details className="collection-info">
@@ -100,8 +127,8 @@ export default function Storefront({ storeId }) {
     {(page === "collection" || (page === "shop" && featured)) && (
       <Catalogue key={page} products={store.products} onAdd={add} embedded={page === "shop"} />
     )}
-    {page==="bag" && <section className="atelier-section"><button className="back-to-collection" disabled={busy} onClick={()=>navigate("collection")}>← Continue shopping</button><h1>Your shopping bag</h1>
-      {!count ? <><p>Your bag is empty.</p><button onClick={()=>navigate("shop")}>Browse collection</button></> :
+    {page==="bag" && <section className="atelier-section"><button className="back-to-collection" disabled={busy} onClick={()=>navigate("collection")}>← Continue shopping</button><h1>Your shopping cart</h1>
+      {!count ? <><p>Your cart is empty.</p><button onClick={()=>navigate("shop")}>Browse collection</button></> :
         <div className="atelier-checkout"><div>{lines.map(p=><article className="bag-row" key={p.id}>
           {p.imageUrl && <img src={p.imageUrl} alt=""/>}<div><h3>{p.name}</h3><p>{money(p.priceInPence)} each</p>
           <div className="quantity"><button disabled={busy} aria-label={"Remove one "+p.name} onClick={()=>change(p.id,-1)}>−</button>
@@ -124,6 +151,6 @@ export default function Storefront({ storeId }) {
     </> : <ShopAccount/>}</section>}
     {error && <p role="alert" className="shop-error">{error}</p>}
     {page === "shop" && <StoreStory content={store.content} />}
-    <StoreFooter name={store.name} content={store.content} busy={busy} onTrack={() => navigate("account")} />
+    <StoreFooter name={store.name} content={store.content} busy={busy} onNavigate={navigate} onEdit={canEdit ? () => navigate("editor") : undefined} onTrack={() => navigate("account")} />
   </main>;
 }

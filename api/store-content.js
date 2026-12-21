@@ -68,6 +68,9 @@ export default async function handler(req, res) {
     const ref = shop.collection("settings").doc("content");
     const result = await db.runTransaction(async tx => {
       const store = await tx.get(shop);
+      if (req.method === "GET" && req.query.view === "access") {
+        return { canEdit: store.exists && store.get("ownerId") === user.uid };
+      }
       if (store.get("ownerId") !== user.uid) {
         throw Object.assign(new Error("Store owner access required."), { status: 403 });
       }
