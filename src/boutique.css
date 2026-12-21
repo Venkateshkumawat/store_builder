@@ -146,3 +146,9 @@ body:has(.atelier), #root:has(.atelier) {background:#fbfaf7;color:#29251f;displa
 @media(max-width: 350px) {
   .atelier .catalogue-grid, .atelier .catalogue-tools { grid-template-columns: minmax(0,1fr); }
 }
+
+.storefront-editor { width: min(100% - 2rem, 68rem); margin: 2rem auto; text-align: left; }
+@media (max-width: 600px) {
+  .atelier .atelier-nav nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+  .atelier .atelier-nav nav button { min-height: 44px; }
+}
